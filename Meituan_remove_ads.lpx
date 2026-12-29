@@ -1,11 +1,14 @@
 #!name=美团净化（茶屿π）
-#!desc=净化美团「我的」页 v2：去掉钱包、借钱、可用额度、账单等金融推广。实测钱包走 npay.meituan.com/conch/wallet，金融推广走 market-fin/mgm，已精准清空；其余 *.meituan.com 接口按关键词删金融模块，保留订单、收藏、红包卡券。需 MITM。不写 DNS、不动节点。
+#!desc=净化美团「我的」页 v3：REJECT layout.meituan.net 断供钱包布局（实测 TCP 私有协议），脚本清空 npay 等金融推广数据、对象级删钱包/借钱/额度模块，保留订单收藏，不碰支付下单。需 MITM。不写 DNS、不动节点。若美团页面异常，先禁用本插件排查。
 #!author=茶屿π
 #!tag=去广告
 #!loon_version=3.5.1(998)
 
+[Rule]
+DOMAIN,layout.meituan.net,REJECT
+
 [Script]
-response if ${url} ~= /^https?:\/\/[^\/]+\.meituan\.com\//i then script("https://raw.githubusercontent.com/ChayuPi/loon-plugins/main/Meituan_mine.js?v=2") with tag="美团我的页净化", requires_body=true, timeout=10
+response if ${url} ~= /^https?:\/\/[^\/]+\.meituan\.com\//i then script("https://raw.githubusercontent.com/ChayuPi/loon-plugins/main/Meituan_mine.js?v=3") with tag="美团我的页净化", requires_body=true, timeout=10
 
 [MitM]
 hostname=*.meituan.com
