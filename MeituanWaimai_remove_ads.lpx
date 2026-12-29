@@ -1,0 +1,29 @@
+#!name=美团外卖去开屏广告（茶屿π草稿）
+#!desc=草稿未实测：拦截美团外卖开屏取数接口与品牌开屏素材。需 MITM。启用后已缓存的旧开屏素材可能仍会显示，清缓存或重装后见效。
+#!author=茶屿π
+#!tag=去广告
+#!loon_version=3.5.1(998)
+
+# 思路（参考公开去开屏规则与现有 Loon 去广告插件写法）：
+# 1. 开屏取数接口走 wmapi.meituan.com/api/v7/openscreen、startpicture、loadInfo，
+#    返回空 JSON（reject_dict 200），App 拿不到投放内容就不展示开屏。
+# 2. 通用兜底：*.meituan.com/api/v*/openscreen|startpicture|loadInfo 同样处理，
+#    覆盖接口版本升级（v7 -> v8 等）。
+# 3. 品牌开屏素材走 img.meituan.net/bizad/ 与 s3plus.meituan.net 的
+#    brandcpt / waimai-alita 目录，断掉素材预取；只拦广告目录，不拦商品图。
+# 注意：不拦 wmapi.meituan.com 整个域名（下单/店铺等业务共用），只按 URL 路径拦。
+# 不写 DNS，不改节点。
+
+[Rewrite]
+# 开屏取数（外卖专用接口）
+request if ${url} ~= /^https?:\/\/wmapi\.meituan\.com\/api\/v\d+\/(openscreen|startpicture|loadInfo)/i then reject_dict(200)
+
+# 开屏取数（通用兜底，覆盖版本/子域名变化）
+request if ${url} ~= /^https?:\/\/[^\/]+\.meituan\.com\/api\/v\d+\/(openscreen|startpicture|loadInfo)/i then reject_dict(200)
+
+# 品牌开屏素材（只拦广告目录）
+request if ${url} ~= /^https?:\/\/img\.meituan\.net\/bizad\//i then reject_img(200)
+request if ${url} ~= /^https?:\/\/s3plus\.meituan\.net\/v\d+\/mss_\w+\/(brandcpt-vedio|waimai-alita)\//i then reject(404)
+
+[MitM]
+hostname=wmapi.meituan.com, *.meituan.com, img.meituan.net, s3plus.meituan.net

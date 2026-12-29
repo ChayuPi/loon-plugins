@@ -1,0 +1,28 @@
+#!name=中国电信去开屏广告（茶屿π草稿）
+#!desc=草稿未实测：拦截中国电信 App 开屏投放配置与 21cn 广告域名。需 MITM。启用后已缓存的旧开屏素材可能仍会显示，清缓存或重装后见效。
+#!author=茶屿π
+#!tag=去广告
+#!loon_version=3.5.1(998)
+
+# 思路（参考公开抓包实证与去广告合集规则）：
+# 1. 中国电信开屏是预缓存型：本次启动展示的是本地缓存素材，
+#    启动时拉取 appupdates.189.cn/actives/multiactiveiosclient.json
+#    （加密投放配置）驱动下一次开屏。拦掉这个配置即断供后续投放。
+# 2. 同域的 clientmonitor.json（监控）、CDNNoticeConfig.json（系统公告）、
+#    areacodes.json（区号）与广告无关，不拦，只按文件名精确拦。
+# 3. 21cn 是电信旗下广告/内容域，ad/admarket/adshows 子域名为纯广告，
+#    域名级 REJECT，不影响电信 App 登录、查话费等业务（走 189.cn）。
+# 注意：不写 DNS，不改节点。
+
+[Rule]
+DOMAIN, ad.21cn.com, REJECT
+DOMAIN, ad.k.21cn.com, REJECT
+DOMAIN, admarket.21cn.com, REJECT
+DOMAIN, adshows.21cn.com, REJECT
+
+[Rewrite]
+# 开屏投放配置（精确文件名，不误伤同域公告/区号配置）
+request if ${url} ~= /^https?:\/\/appupdates\.189\.cn\/actives\/multiactiveiosclient\.json/i then reject_dict(200)
+
+[MitM]
+hostname=appupdates.189.cn
