@@ -5,7 +5,7 @@
 #!loon_version=3.5.1(998)
 
 [Script]
-response if ${url} ~= /^https?:\/\/[^\/]+\.meituan\.com\//i then script("https://raw.githubusercontent.com/ChayuPi/loon-plugins/main/Meituan_mine.js") with tag="美团我的页净化", requires_body=true, timeout=10
+response if ${url} ~= /^https?:\/\/[^\/]+\.meituan\.com\//i then script("https://raw.githubusercontent.com/ChayuPi/loon-plugins/main/Meituan_mine.js?v=2") with tag="美团我的页净化", requires_body=true, timeout=10
 
 [MitM]
 hostname=*.meituan.com
