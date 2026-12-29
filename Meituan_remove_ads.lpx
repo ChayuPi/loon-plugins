@@ -1,5 +1,5 @@
 #!name=美团净化（茶屿π）
-#!desc=净化美团「我的」页 v7：REJECT-NO-DROP 立即断 shark/mquic/QUIC 私有协议+直连IP（含 2026-12-30 实测新IP 103.37.142.230、202.90.108.12:8500 等）逼 App 降级 HTTPS，jq+脚本删 mine_walletV3/mine_serviceV3 钱包服务模块，保留订单收藏，不碰支付下单。需 MITM。不写 DNS、不动节点。若美团无网络或页面异常，先禁用本插件排查。
+#!desc=净化美团「我的」页 v8：REJECT-NO-DROP 立即断 shark/mquic/QUIC 私有协议+直连IP逼 App 降级 HTTPS，补 MSC Shark 关闭改写（dd checkList enableShark=false、portal horn/mall_wxapp_init_config，源自 TomCatXue 美团 v1.2.0 基于 12.71.402 抓包），jq+脚本删 mine_walletV3/mine_serviceV3 钱包服务模块，保留订单收藏，不碰支付下单。需 MITM。不写 DNS、不动节点。若美团无网络或页面异常，先禁用本插件排查。
 #!author=茶屿π
 #!tag=去广告
 #!loon_version=3.5.1(998)
@@ -25,6 +25,7 @@ AND,((DOMAIN-SUFFIX,meituan.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,meituan.net),(PROTOCOL,QUIC)),REJECT-NO-DROP
 
 DOMAIN,shark-wm.sankuai.com,REJECT-NO-DROP
+DOMAIN,shark-wm.meituan.com,REJECT-NO-DROP
 IP-CIDR,202.90.108.13/32,REJECT-NO-DROP,no-resolve
 IP-CIDR,202.90.110.46/32,REJECT-NO-DROP,no-resolve
 IP-CIDR,202.90.108.69/32,REJECT-NO-DROP,no-resolve
@@ -74,9 +75,12 @@ response if ${url} ~= /^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/
 response if ${url} ~= /^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(?:gwc_feed1_2265|personalcenter_2154)(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":[],"bottom":true,"serverInfo":{},"ext":{"forbidByExp":true}}`, 200)
 response if ${url} ~= /^https:\/\/portal-portm\.meituan\.com\/horn_ios\/mergeRequest/i && ${response.status} == 200 then response.json.jq(`if (.waimai_channel.data.customer.shark_config?|type)=="object" then .waimai_channel.data.customer.shark_config.shark_switch=0 else . end`)
 response if ${url} ~= /^https:\/\/wmapi-mt\.meituan\.com\/mtapi\/v6\/appconfig\/update/i && ${response.status} == 200 then response.json.jq(`if (.data.shark_config?|type)=="object" then .data.shark_config.shark_switch=0 else . end`)
+response if ${url} ~= /^https:\/\/portal-portm\.meituan\.com\/horn\?(?:.*&)?from=bike_mp_config(?:&|$)/i && ${response.status} == 200 then response.json.jq(`if (.customer?|type)=="object" and (.customer.mmpRequestShark?|type)=="boolean" then .customer.mmpRequestShark=false else . end`)
+response if ${url} ~= /^https:\/\/portal-portm\.meituan\.com\/horn\/v1\/modules\/mall_wxapp_init_config/i && ${response.status} == 200 then response.json.jq(`if (.disAbleXXShark?|type)=="number" then .disAbleXXShark=1 else . end`)
+response if ${url} ~= /^https:\/\/dd\.meituan\.com\/config\/msc\/checkList/i && ${response.status} == 200 then response.json.jq(`if (.mscApps?|type)=="array" then .mscApps |= map(if (try (.basicInfo.extraConfig.targetPathPrefetch|type) catch null)=="object" then .basicInfo.extraConfig.targetPathPrefetch |= map_values(if (type=="object") and (.enableShark?|type)=="boolean" then .enableShark=false else . end) else . end) else . end`)
 
 [Script]
-response if ${url} ~= /^https?:\/\/(mt-personalcenter|apimobile|feedguess|npay|market-fin|mgm|portal-portm|wmapi-mt|member|oneservice)\.meituan\.com\//i then script("https://raw.githubusercontent.com/ChayuPi/loon-plugins/main/Meituan_mine.js?v=7") with tag="美团我的页净化", requires_body=true, timeout=10
+response if ${url} ~= /^https?:\/\/(mt-personalcenter|apimobile|feedguess|npay|market-fin|mgm|portal-portm|wmapi-mt|member|oneservice|dd)\.meituan\.com\//i then script("https://raw.githubusercontent.com/ChayuPi/loon-plugins/main/Meituan_mine.js?v=8") with tag="美团我的页净化", requires_body=true, timeout=10
 
 [MitM]
 hostname=*.meituan.com,*.meituan.net
