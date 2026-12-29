@@ -1,7 +1,7 @@
-// 美团「我的」页净化 v3（茶屿π）
+// 美团「我的」页净化 v4（茶屿π）
 // 2026-12-30 实测：钱包布局走 layout.meituan.net（TCP 私有协议，无 MITM），插件里 REJECT 该域名断供新布局；
 // 钱包数据走 npay.meituan.com（路径被日志脱敏，v2 按 /conch/wallet 匹配可能没命中）。
-// v3：npay/market-fin/mgm 只要响应含借钱/额度/钱包等金融词就清空 data；其余接口对象级删除金融模块。
+// v4：插件先断 shark/mquic/QUIC 逼降级 HTTPS 后，npay/market-fin/mgm 只要响应含借钱/额度/钱包等金融词就清空 data；其余接口对象级删除金融模块。
 // 不碰支付下单：pay.meituan.com 不在清空名单，含订单/收藏的模块保留。解析不了原样放行。
 (function () {
   var url = ($request && $request.url) || "";
