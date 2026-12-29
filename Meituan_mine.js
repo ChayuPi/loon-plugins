@@ -1,4 +1,4 @@
-// 美团「我的」页净化 v5（茶屿π）
+// 美团「我的」页净化 v7（茶屿π）
 // 2026-12-30 实测：钱包布局走 layout.meituan.net（TCP 私有协议，无 MITM），插件里 REJECT 该域名断供新布局；
 // 钱包数据走 npay.meituan.com（路径被日志脱敏，v2 按 /conch/wallet 匹配可能没命中）。
 // v4：插件先断 shark/mquic/QUIC 逼降级 HTTPS 后，npay/market-fin/mgm 只要响应含借钱/额度/钱包等金融词就清空 data；其余接口对象级删除金融模块。
@@ -25,7 +25,9 @@
     return $done({ body: "{}" });
   }
   if (/usercenter\/display/.test(url) && Array.isArray(json.children)) {
+    var DROP = ["mine_walletV3","mine_wallet","mine_serviceV3","mine_service","mine_cross_recommend"];
     json.children = json.children.filter(function(c){
+      if (c && DROP.indexOf(c.name) !== -1) return false;
       var cs = textOf(c);
       return !(has(PROMO, cs) && !has(KEEP, cs));
     });
