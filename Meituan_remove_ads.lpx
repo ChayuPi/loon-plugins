@@ -1,5 +1,5 @@
 #!name=美团净化（茶屿π）
-#!desc=净化美团「我的」页 v4：先断 shark/mquic/QUIC 私有协议逼 App 降级 HTTPS（公开净化插件同款做法，v3 只拦 layout 所以脚本看不到数据），脚本再删钱包/借钱/额度模块，保留订单收藏，不碰支付下单。需 MITM。不写 DNS、不动节点。若美团无网络或页面异常，先禁用本插件排查。
+#!desc=净化美团「我的」页 v5：先断 shark/mquic/QUIC 私有协议逼 App 降级 HTTPS（公开净化插件同款做法，v3 只拦 layout 所以脚本看不到数据），脚本再删钱包/借钱/额度模块，保留订单收藏，不碰支付下单。需 MITM。不写 DNS、不动节点。若美团无网络或页面异常，先禁用本插件排查。
 #!author=茶屿π
 #!tag=去广告
 #!loon_version=3.5.1(998)
@@ -9,6 +9,11 @@ DOMAIN,layout.meituan.net,REJECT
 DOMAIN,shark-mt.meituan.com,REJECT
 DOMAIN,shark-default.meituan.com,REJECT
 DOMAIN,shark.dianping.com,REJECT
+DOMAIN,shark-dp.meituan.com,REJECT
+DOMAIN,shark-ps.meituan.com,REJECT
+DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
 DOMAIN,mquic-mt.meituan.com,REJECT
 DOMAIN,mquic-default.meituan.com,REJECT
 DOMAIN,mads.meituan.com,REJECT
@@ -20,7 +25,7 @@ AND,((DOMAIN-SUFFIX,meituan.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN-SUFFIX,meituan.net),(PROTOCOL,QUIC)),REJECT
 
 [Script]
-response if ${url} ~= /^https?:\/\/[^\/]+\.meituan\.(com|net)\//i then script("https://raw.githubusercontent.com/ChayuPi/loon-plugins/main/Meituan_mine.js?v=4") with tag="美团我的页净化", requires_body=true, timeout=10
+response if ${url} ~= /^https?:\/\/[^\/]+\.meituan\.(com|net)\//i then script("https://raw.githubusercontent.com/ChayuPi/loon-plugins/main/Meituan_mine.js?v=5") with tag="美团我的页净化", requires_body=true, timeout=10
 
 [MitM]
 hostname=*.meituan.com,*.meituan.net

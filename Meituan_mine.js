@@ -1,4 +1,4 @@
-// 美团「我的」页净化 v4（茶屿π）
+// 美团「我的」页净化 v5（茶屿π）
 // 2026-12-30 实测：钱包布局走 layout.meituan.net（TCP 私有协议，无 MITM），插件里 REJECT 该域名断供新布局；
 // 钱包数据走 npay.meituan.com（路径被日志脱敏，v2 按 /conch/wallet 匹配可能没命中）。
 // v4：插件先断 shark/mquic/QUIC 逼降级 HTTPS 后，npay/market-fin/mgm 只要响应含借钱/额度/钱包等金融词就清空 data；其余接口对象级删除金融模块。
@@ -10,7 +10,7 @@
   var json;
   try { json = JSON.parse(body); } catch (e) { return $done({}); }
 
-  var PROMO = ["美团借钱","借钱","可用额度","随借随还","我的账单","信用支付","美团月付","月付","分期","钱包","生活费","额度"];
+  var PROMO = ["美团借钱","借钱","可用额度","随借随还","我的账单","信用支付","美团月付","月付","分期","钱包","生活费","额度","开发票","小美评审团","我的公益","员工出行","发票"];
   var KEEP = ["全部订单","收藏","红包卡券","浏览记录","待评价","客服","设置","待收货","退款"];
   function textOf(v){ try{return JSON.stringify(v)||"";}catch(e){return "";} }
   function has(list,s){ for(var i=0;i<list.length;i++) if(s.indexOf(list[i])!==-1) return true; return false; }
@@ -23,6 +23,13 @@
       return $done({ body: JSON.stringify(json) });
     }
     return $done({ body: "{}" });
+  }
+  if (/usercenter\/display/.test(url) && Array.isArray(json.children)) {
+    json.children = json.children.filter(function(c){
+      var cs = textOf(c);
+      return !(has(PROMO, cs) && !has(KEEP, cs));
+    });
+    return $done({ body: JSON.stringify(json) });
   }
   if (!has(PROMO, whole)) return $done({});
 
