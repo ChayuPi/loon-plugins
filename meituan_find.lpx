@@ -1,9 +1,0 @@
-#!name=美团找接口（临时）
-#!desc=只记录网址，用完请停用
-#!author=茶屿π
-
-[Script]
-http-response ^https?:\/\/[^\/]+\.meituan\.com\/ script-path=https://raw.githubusercontent.com/ChayuPi/loon-plugins/main/meituan_find.js, requires-body=true, tag=美团找接口
-
-[MitM]
-hostname = *.meituan.com
